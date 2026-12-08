@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>開放日 - 開幕禮站掃描器</title>
+  <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+  <style>
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; text-align: center; padding: 15px; margin: 0; background: #f4f6f9; }
+    .card { background: white; padding: 15px; border-radius: 12px; box-shadow: 0 4px 10px rgba(0,0,0,0.1); max-width: 480px; margin: 0 auto; }
+    h2 { color: #1e8449; margin-top: 0; }
+    #reader { width: 100%; border-radius: 8px; overflow: hidden; margin-top: 15px; }
+    #status { margin-top: 15px; font-weight: bold; color: #555; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h2>🎪 開幕禮站掃描器</h2>
+    <p style="color: #666; font-size: 14px;">請對準參加者的 QR Code</p>
+    <div id="reader"></div>
+    <div id="status">準備就緒，請允許存取相機...</div>
+  </div>
+
+  <script>
+    // ⚠️ 請修改以下 Webhook 網址為你的 Make.com Webhook URL
+    const MAKE_WEBHOOK_URL = "https://hook.us2.make.com/52qcd184mvnfclrgqcysf008o27g7sd6";
+    const STATION_NAME = "opening";
+
+    let isScanning = true;
+
+    function onScanSuccess(decodedText) {
+      if (!isScanning) return;
+      isScanning = false; 
+
+      document.getElementById("status").innerText = "⏳ 讀取中，發送至 Make.com...";
+
+      // 自動拼合 station=opening 及掃描出來的 id
+      const targetUrl = `${MAKE_WEBHOOK_URL}?station=${STATION_NAME}&id=${encodeURIComponent(decodedText)}`;
+      
+      // 跳轉去 Make.com 回傳的 HTML 畫面
+      window.location.href = targetUrl;
+    }
+
+    const html5QrcodeScanner = new Html5QrcodeScanner(
+      "reader", 
+      { fps: 10, qrbox: { width: 250, height: 250 }, facingMode: "environment" },
+      /* verbose= */ false
+    );
+    html5QrcodeScanner.render(onScanSuccess);
+  </script>
+</body>
+</html>
